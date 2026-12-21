@@ -21,9 +21,17 @@ You can view the live version of this portfolio here:
 👉 https://saundra-pamilton-portfolio.github.io/
 
 ## Pages
+
+- `ai-showcase.html` — Fluent and Wrong: a release gate for AI-drafted documents
+- `nights-labor-model.html` — The 1 a.m. Staffing Problem: a third-shift labor model
 - `index.html` — career experience, operating record, and credentials
 - `career-projects.html` — applied projects and work samples
 - `all-certificates.html` — full credential record with the issued certificates
 
 ## Contact
 - LinkedIn: https://www.linkedin.com/in/saundra-pamilton-mba-lssgb-b2347865
+
+
+## About this upload
+
+This archive contains changed files only. The `images/` folder is additive — uploading it to GitHub merges with the images already in the repository rather than replacing them.

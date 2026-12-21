@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluent and Wrong: inspecting AI documents the way you inspect freight | Saundra Pamilton</title>
+<meta name="description" content="An automated release gate for 38 AI-drafted operations and career documents, built by a distribution operations leader. The finding: every check that failed did so by testing for the presence of something correct instead of the absence of the defect.">
+<meta name="author" content="Saundra Pamilton">
+<meta property="og:title" content="Fluent and Wrong: inspecting AI documents the way you inspect freight">
+<meta property="og:description" content="A release gate for 38 AI-drafted documents. 147 rules, 14 check suites, 14 planted defects of which 13 still fire. The finding: the checks were the problem.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://saundra-pamilton-portfolio.github.io/ai-showcase.html">
+<meta property="og:image" content="https://saundra-pamilton-portfolio.github.io/images/ai-showcase-card.jpg">
+<meta property="og:image:secure_url" content="https://saundra-pamilton-portfolio.github.io/images/ai-showcase-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://saundra-pamilton-portfolio.github.io/images/ai-showcase-card.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="Fluent and Wrong — a release gate for AI-drafted documents. 18 of 38 files failed a check that had just passed them.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://saundra-pamilton-portfolio.github.io/ai-showcase.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&amp;display=swap" rel="stylesheet">
+<style>
+
+  :root {
+    --navy: #13294b;
+    --navy-2: #1d3a66;
+    --ink: #1f2933;
+    --muted: #52606d;
+    --line: #d9e0e8;
+    --bg: #ffffff;
+    --bg-alt: #f5f7fa;
+    --accent: #b7862c;
+    --accent-soft: #f6efe1;
+    --radius: 6px;
+    --max: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body {
+    margin: 0; color: var(--ink); background: var(--bg);
+    font: 16px/1.6 "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: "Source Serif 4", Georgia, "Times New Roman", serif; color: var(--navy); line-height: 1.2; margin: 0; }
+  h2 { font-size: 2rem; margin-bottom: .4rem; }
+  h3 { font-size: 1.2rem; }
+  p { margin: 0 0 1rem; }
+  a { color: var(--navy-2); }
+  a:hover { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--navy); color: #fff; padding: 8px 14px; z-index: 100; }
+  .skip:focus { left: 8px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  .contact .kicker { color: #e9d3a6; }
+
+  /* Header */
+  header.site {
+    position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.97);
+    border-bottom: 1px solid var(--line); backdrop-filter: blur(6px);
+  }
+  header.site .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 64px; }
+  .brand { font-family: "Source Serif 4", Georgia, serif; font-weight: 700; font-size: 1.15rem; color: var(--navy); text-decoration: none; white-space: nowrap; }
+  nav { min-width: 0; }
+  nav ul { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; overflow-x: auto; scrollbar-width: none; }
+  nav ul::-webkit-scrollbar { display: none; }
+  nav a { display: block; padding: 8px 10px; font-size: .9rem; font-weight: 500; color: var(--muted); text-decoration: none; white-space: nowrap; border-radius: var(--radius); }
+  nav a:hover { color: var(--navy); background: var(--bg-alt); }
+
+  /* Hero */
+  .hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%); color: #fff; padding: 72px 0 56px; }
+  .hero .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; font-weight: 600; color: #e9d3a6; margin-bottom: 14px; }
+  .hero h1 { color: #fff; font-size: clamp(2.3rem, 5vw, 3.4rem); margin-bottom: 10px; }
+  .hero .creds { font-size: 1.05rem; color: #d7e0ec; margin-bottom: 22px; }
+  .hero .lede { font-size: 1.15rem; max-width: 760px; color: #eef2f7; }
+  .seeking { display: inline-block; margin: 6px 0 28px; padding: 10px 16px; border-left: 3px solid var(--accent); background: rgba(255,255,255,.08); font-size: .97rem; color: #fff; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 11px 20px; border-radius: var(--radius); font-weight: 600; font-size: .95rem; text-decoration: none; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #9c7224; color: #fff; }
+  .btn-ghost { border: 1px solid rgba(255,255,255,.5); color: #fff; }
+  .btn-ghost:hover { background: rgba(255,255,255,.12); color: #fff; }
+
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-top: -28px; position: relative; box-shadow: 0 8px 24px rgba(19,41,75,.08); }
+  .stat { background: #fff; padding: 20px 18px; }
+  .stat b { display: block; font-family: "Source Serif 4", Georgia, serif; font-size: 1.9rem; color: var(--navy); line-height: 1.1; }
+  .stat span { font-size: .85rem; color: var(--muted); }
+
+  /* Sections */
+  section { padding: 72px 0; }
+  section.alt { background: var(--bg-alt); }
+  .section-head { max-width: 760px; margin-bottom: 36px; }
+  .section-head .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+  .section-head p { color: var(--muted); font-size: 1.05rem; }
+
+  .two-col { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: start; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  .panel h3 { margin-bottom: 12px; }
+  ol.method { margin: 0; padding-left: 1.2rem; }
+  ol.method li { margin-bottom: 8px; }
+  ol.method li::marker { color: var(--accent); font-weight: 700; }
+
+  /* Experience */
+  .role { display: grid; grid-template-columns: 220px 1fr; gap: 32px; padding: 28px 0; border-top: 1px solid var(--line); }
+  .role:first-of-type { border-top: 0; padding-top: 0; }
+  .role .when { font-size: .9rem; color: var(--muted); }
+  .role .when strong { display: block; color: var(--navy); font-size: 1rem; margin-bottom: 2px; }
+  .role h3 { margin-bottom: 4px; }
+  .role .scope { font-size: .93rem; color: var(--muted); margin-bottom: 12px; }
+  .role ul { margin: 0; padding-left: 1.1rem; }
+  .role li { margin-bottom: 6px; }
+  .tag { display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--navy); background: var(--accent-soft); padding: 2px 8px; border-radius: 3px; margin: 0 4px 8px 0; }
+  .sub-role { margin: 10px 0 0; font-size: .93rem; }
+  .sub-role div { padding: 4px 0; }
+  .concurrent-note { font-style: italic; color: var(--muted); margin: 8px 0 0; }
+  .earlier { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 8px; }
+  .earlier .panel { padding: 18px 20px; }
+  .earlier h3 { font-size: 1.02rem; margin-bottom: 2px; }
+  .earlier .meta { font-size: .85rem; color: var(--muted); margin-bottom: 6px; }
+  .earlier p { font-size: .93rem; margin: 0; }
+
+  /* Case studies */
+  .cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 20px; }
+  .case { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--navy); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; }
+  .case .org { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+  .case h3 { margin-bottom: 12px; }
+  .case dl { margin: 0; flex: 1; }
+  .case dt { font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--navy); margin-top: 10px; }
+  .case dd { margin: 2px 0 0; font-size: .94rem; }
+  .case .result { margin-top: 16px; padding: 12px 14px; background: var(--accent-soft); border-radius: var(--radius); font-weight: 600; font-size: .94rem; color: var(--navy); }
+
+  /* Leadership */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .quote { font-family: "Source Serif 4", Georgia, serif; font-size: 1.35rem; color: var(--navy); border-left: 4px solid var(--accent); padding: 4px 0 4px 20px; margin: 0 0 32px; max-width: 760px; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; background: #fff; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--navy); color: #fff; font-weight: 600; font-size: .85rem; letter-spacing: .03em; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); margin-top: 28px; }
+  ul.clean { margin: 0; padding-left: 1.1rem; }
+  ul.clean li { margin-bottom: 6px; }
+
+  /* Dashboards */
+  .dash { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
+  .dash figure { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .dash img { display: block; width: 100%; height: 200px; object-fit: cover; object-position: top; border-bottom: 1px solid var(--line); background: var(--bg-alt); }
+  .dash figcaption { padding: 16px 18px; font-size: .93rem; }
+  .dash figcaption strong { display: block; color: var(--navy); margin-bottom: 2px; }
+
+  /* Credentials */
+  .creds-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .edu-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .edu-item:last-child { border-bottom: 0; }
+  .edu-item strong { color: var(--navy); }
+  .edu-item span { display: block; font-size: .9rem; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font-size: .85rem; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+  .cred-block + .cred-block { margin-top: 18px; }
+  .cred-block h4 { margin: 0 0 8px; font-size: .82rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+  .footnote { font-size: .85rem; color: var(--muted); margin-top: 14px; }
+
+  /* Goals */
+  .goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .goal .horizon { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+
+  /* Contact */
+  .contact { background: var(--navy); color: #fff; }
+  .contact h2 { color: #fff; }
+  .contact .section-head p { color: #d7e0ec; }
+  .contact-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .contact-card { border: 1px solid rgba(255,255,255,.2); border-radius: var(--radius); padding: 20px; }
+  .contact-card .label { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: #e9d3a6; font-weight: 600; margin-bottom: 6px; }
+  .contact-card a, .contact-card span { color: #fff; font-weight: 600; word-break: break-word; }
+  footer { background: #0d1e38; color: #9fb0c7; font-size: .85rem; padding: 22px 0; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  footer a { color: #cfd9e6; }
+
+  @media (max-width: 900px) {
+    .stats { grid-template-columns: repeat(2, 1fr); margin-top: 24px; }
+    .stats .stat:last-child { grid-column: span 2; }
+    .two-col, .creds-grid, .grid-3, .goals, .contact-list, .earlier { grid-template-columns: 1fr; }
+    .role { grid-template-columns: 1fr; gap: 8px; }
+    header.site .wrap { height: auto; flex-direction: column; align-items: flex-start; gap: 2px; padding-top: 10px; padding-bottom: 6px; }
+    nav { width: 100%; min-width: 0; }
+    nav ul { width: 100%; }
+    nav a { padding: 6px 8px; }
+    section { padding: 56px 0; }
+    html { scroll-padding-top: 110px; }
+    .hero { padding: 48px 0 40px; }
+  }
+  @media print {
+    header.site, .cta, .dash, nav { display: none !important; }
+    .hero { background: none; color: var(--ink); padding: 0 0 16px; }
+    .hero h1, .hero .lede, .hero .creds, .seeking { color: var(--ink); }
+    .stats { margin-top: 0; box-shadow: none; }
+    section { padding: 20px 0; break-inside: avoid-page; }
+    .contact { background: none; color: var(--ink); }
+    .contact h2, .contact-card a, .contact-card span { color: var(--ink); }
+  }
+
+  .page-hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%); color:#fff; padding: 56px 0 44px; }
+  .page-hero h1 { color:#fff; font-size: clamp(2rem,4vw,2.8rem); margin-bottom:8px; }
+  .page-hero p { color:#d7e0ec; max-width:760px; margin:0; font-size:1.05rem; }
+  .gallery { display:grid; grid-template-columns: repeat(auto-fit, minmax(min(320px,100%),1fr)); gap:20px; }
+  .gallery figure { margin:0; background:#fff; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+  .gallery img { display:block; width:100%; height:auto; background:var(--bg-alt); }
+  .gallery figcaption { padding:14px 16px; font-size:.92rem; }
+  .gallery figcaption strong { display:block; color:var(--navy); }
+  .work { display:grid; grid-template-columns: 1fr 1fr; gap:32px; align-items:start; padding:32px 0; border-top:1px solid var(--line); }
+  .work:first-of-type { border-top:0; padding-top:0; }
+  .work img { width:100%; height:auto; border:1px solid var(--line); border-radius:var(--radius); background:#fff; }
+  .work h3 { margin-bottom:10px; }
+  .thumbs { display:grid; grid-template-columns: repeat(3,1fr); gap:10px; }
+  .ach { display:grid; grid-template-columns: repeat(auto-fit, minmax(min(280px,100%),1fr)); gap:16px; }
+  .ach .panel h3 { font-size:1.05rem; margin-bottom:6px; }
+  .ach .panel p { font-size:.94rem; margin:0; }
+  nav a.active { color: var(--navy); background: var(--bg-alt); }
+  @media (max-width: 900px) { .work { grid-template-columns: 1fr; } }
+
+.viz { margin: 22px 0 10px; }
+.viz figcaption { font-size: .86rem; color: var(--muted); margin-top: 8px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 14px; margin: 20px 0; }
+.kpi { background: var(--bg-alt); border: 1px solid var(--line); border-radius: 10px; padding: 16px 14px; }
+.kpi b { display: block; font-size: 1.85rem; line-height: 1.1; color: #13294b; }
+.kpi span { font-size: .82rem; color: var(--muted); }
+table.sc { width: 100%; border-collapse: collapse; margin: 14px 0 6px; font-size: .92rem; }
+table.sc th { text-align: left; background: #13294b; color: #fff; border-bottom: 2px solid #13294b; padding: 10px 11px; font-size: .86rem; letter-spacing: .02em; }
+table.sc td { border-bottom: 1px solid var(--line); padding: 10px; vertical-align: top; }
+table.sc td:first-child { white-space: nowrap; }
+.btn-outline { border: 1.5px solid #13294b; color: #13294b; background: #fff; }
+.btn-outline:hover { background: #13294b; color: #fff; }
+.viz-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.viz-scroll svg { min-width: 560px; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 18px 0; }
+@media (max-width: 760px) {
+  table.sc td:first-child { white-space: normal; }
+  table.sc, table.sc td, table.sc th { font-size: .88rem; }
+  table.sc td, table.sc th { padding: 8px; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+}
+.lede { max-width: 760px; font-size: 1.12rem; color: var(--ink); }
+.pull { border-left: 4px solid #b7862c; background: var(--accent-soft); padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 20px 0; }
+.aud { background: #ffffff; border: 1px solid var(--line); border-left: 4px solid #257de0; border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 18px 0; }
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Saundra Pamilton</a>
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="career-projects.html">Career Projects</a></li>
+        <li><a href="all-certificates.html">Certificates</a></li>
+        <li><a href="ai-showcase.html" class="active" aria-current="page">AI Showcase</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-hero"><div class="wrap">
+  <div class="eyebrow">AI quality project · Distribution operations</div>
+  <h1>Fluent and Wrong</h1>
+  <p class="lede">Inspecting AI documents the way you inspect freight — and finding that the
+  inspection was the problem.</p>
+  <p class="creds">Saundra Pamilton — 28 years leading people, 10 of them in warehouses and
+  distribution centers. I have run a greenfield transload launch, a USPS surface transfer
+  center and LA hub operations. Right now I am on a 1:00&nbsp;a.m. shift on the floor of an
+  e-commerce fulfillment center, learning a building type I had not run.</p>
+  <p class="seeking"><strong>Looking for:</strong> one permanent third-shift distribution
+  operations leadership role, Las Vegas or Henderson. If you run a building at night and want
+  to see the gate, the checks or the planted defects, ask me and I will walk you through a
+  failing run.</p>
+</div></div>
+
+<section>
+  <div class="wrap">
+
+    <div class="kpis">
+      <div class="kpi"><b>38</b><span>documents under the gate</span></div>
+      <div class="kpi"><b>147</b><span>rules across 14 suites</span></div>
+      <div class="kpi"><b>13 of 14</b><span>planted defects that still fire</span></div>
+      <div class="kpi"><b>18</b><span>of 38 files failed a check that had just passed them</span></div>
+    </div>
+
+    <h2>The problem</h2>
+    <p>On a warehouse floor, the defect that scares you is the one that passes inspection. A
+    crushed carton gets pulled. A pallet that looks right and is wrong goes out on a truck with
+    a signature on it.</p>
+    <p>AI writes that second kind all day. I was building 38 career and operations documents
+    with an AI assistant — resumes, portfolio documents, profile guides. The output read well,
+    which was exactly the problem: fluent text hides a wrong figure better than clumsy text
+    does. A total that had never been added up reads the same as one that had. Repeated human
+    review caught the prose and slid straight past the arithmetic.</p>
+
+    <div class="aud">
+      <p><strong>Who this is for.</strong> Anyone shipping work an AI drafted and signing their
+      name to it — and in particular operations people. Warehouse management and labor
+      management systems are shipping AI features now — Manhattan Active, which I have run,
+      added agents this year that recommend labor moves and verify shipments. The procedures
+      those agents apply are still written by a person. That person has to know what a
+      defective instruction looks like before it reaches the floor. This is that job, done on
+      documents first.</p>
+    </div>
+
+    <h2>Purpose and scope</h2>
+    <p><strong>Purpose.</strong> Get defects found by the build instead of by the reader, and
+    find out whether the quality discipline that works in a distribution center transfers to
+    text an AI wrote.</p>
+    <p><strong>Scope.</strong> 38 finished documents built from one source of fact, and four
+    classes of defect. Out of scope: judging whether the writing is any good. A gate inspects
+    conformance, not taste.</p>
+
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable"><table class="sc">
+      <caption class="sr-only">The four defect classes, their rule, and a defect caught in each</caption>
+      <thead><tr><th scope="col">Defect class</th><th scope="col">The rule</th><th scope="col">Caught</th></tr></thead>
+      <tbody><tr><td><strong>Factual</strong></td><td>A stated figure has to add up from the figures underneath it.</td><td>A square-footage total that had never been counted, chosen for how it looked on a page.</td></tr>
+<tr><td><strong>Consistency</strong></td><td>The same fact must read the same way in every document.</td><td>301 paragraphs repeated verbatim across eight portfolios — six solid pages of identical text that every earlier read had slid past.</td></tr>
+<tr><td><strong>Claim integrity</strong></td><td>A retired claim stays retired; a figure stays attached to the job it belongs to.</td><td>A claim retired in one document and still alive in another, under a wording two words different — close enough that a search for the retired text walked straight past it.</td></tr>
+<tr><td><strong>Deliverability</strong></td><td>The file has to work where it lands.</td><td>18 of 38 documents carried a web address a reader could not click, on a morning a check had just reported all 38 clean.</td></tr></tbody>
+    </table></div>
+
+    <h2>How it works</h2>
+    <figure class="viz">
+      <div class="viz-scroll" tabindex="0" role="region" aria-label="Chart, scrollable"><svg viewBox="0 0 760 150" role="img" width="100%" aria-labelledby="c3t c3d" style="max-width:760px">
+<title id="c3t">The release gate</title>
+<desc id="c3d">Four stages: build from one source of fact, check with 147 rules in 14 suites, plant 14 known defects of which 13 still fire, then release or hold.</desc>
+<rect x="6" y="26" width="164" height="84" rx="8" fill="#ffffff" stroke="#257de0" stroke-width="2.5"/>
+<text x="88.0" y="60" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2933">Build</text>
+<text x="88.0" y="82" text-anchor="middle" font-size="12.5" fill="#52606d">from one source of fact</text>
+<path d="M174 68 L189 68 M184 63 L189 68 L184 73" fill="none" stroke="#52606d" stroke-width="2"/>
+<rect x="194" y="26" width="164" height="84" rx="8" fill="#ffffff" stroke="#00b894" stroke-width="2.5"/>
+<text x="276.0" y="60" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2933">Check</text>
+<text x="276.0" y="82" text-anchor="middle" font-size="12.5" fill="#52606d">147 rules, 14 suites</text>
+<path d="M362 68 L377 68 M372 63 L377 68 L372 73" fill="none" stroke="#52606d" stroke-width="2"/>
+<rect x="382" y="26" width="164" height="84" rx="8" fill="#ffffff" stroke="#f2a600" stroke-width="2.5"/>
+<text x="464.0" y="60" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2933">Plant</text>
+<text x="464.0" y="82" text-anchor="middle" font-size="12.5" fill="#52606d">14 defects, 13 fire</text>
+<path d="M550 68 L565 68 M560 63 L565 68 L560 73" fill="none" stroke="#52606d" stroke-width="2"/>
+<rect x="570" y="26" width="164" height="84" rx="8" fill="#ffffff" stroke="#f47230" stroke-width="2.5"/>
+<text x="652.0" y="60" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2933">Release</text>
+<text x="652.0" y="82" text-anchor="middle" font-size="12.5" fill="#52606d">or hold the load</text>
+<text x="6" y="130" font-size="13" fill="#52606d">Nothing leaves until it passes. A failed check holds the whole set, not the one file.</text>
+</svg></div>
+      <figcaption>Every figure — dates, square footage, headcounts, credential names — lives in
+      one file. The documents are built from it, so a correction made once is a correction made
+      in all 38. The checks then read the finished files, not the instructions that made them:
+      the same reason you audit the finished pallet, not the slotting plan that built it.</figcaption>
+    </figure>
+
+    <h2>The finding</h2>
+    <p>The result worth reporting is not the defect count. It is that <strong>every check that
+    failed me failed the same way: it tested for the presence of something correct instead of
+    the absence of the defect.</strong></p>
+
+    <figure class="viz">
+      <div class="viz-scroll" tabindex="0" role="region" aria-label="Chart, scrollable"><svg viewBox="0 0 760 150" role="img" width="100%" aria-labelledby="c2t c2d" style="max-width:760px">
+<title id="c2t">What the link check reported against what was true</title>
+<desc id="c2d">Thirty-eight documents were reported clean. Eighteen of them carried a web address with no https:// and could not be clicked.</desc>
+<rect x="8" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="44" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="80" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="116" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="152" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="188" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="224" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="260" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="296" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="332" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="368" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="404" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="440" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="476" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="512" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="548" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="584" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="620" y="44" width="30" height="30" rx="4" fill="#f47230" stroke="none"/>
+<rect x="656" y="44" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="8" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="44" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="80" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="116" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="152" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="188" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="224" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="260" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="296" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="332" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="368" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="404" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="440" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="476" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="512" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="548" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="584" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="620" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<rect x="656" y="80" width="30" height="30" rx="4" fill="#e9edf2" stroke="#d9e0e8"/>
+<text x="8" y="26" font-size="15" fill="#1f2933"><tspan font-weight="700">38 documents</tspan> reported clean that morning. <tspan font-weight="700">18</tspan> could not be clicked.</text>
+</svg></div>
+      <figcaption>The link check asked whether the web address was in the document. It was, in
+      all 38 — and in 18 it was missing the <code>https://</code> that makes it clickable. The
+      check could not tell the two apart, and reported a clean pass that morning.</figcaption>
+    </figure>
+
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable"><table class="sc">
+      <caption class="sr-only">Five checks that passed while the defect was present, and why</caption>
+      <thead><tr><th scope="col">The check</th><th scope="col">What it tested</th><th scope="col">Why it passed anyway</th></tr></thead>
+      <tbody><tr><td><strong>The link check</strong></td><td>Asked whether the web address was present.</td><td>It was — in all 38. In 18 it was missing the https:// that makes it clickable, and the check could not tell the two apart.</td></tr>
+<tr><td><strong>The color check</strong></td><td>Measured the whole page.</td><td>The platform crops that page to its middle half for the preview card. The page scored 15%. The part anyone would see was 3%.</td></tr>
+<tr><td><strong>A repair script</strong></td><td>Looked for the text &quot;8 SOPs&quot; to decide whether it had already run.</td><td>It wrote the words &quot;eight SOPs&quot;. It never recognized its own work, and appended the same sentence seven times in one paragraph across nine documents.</td></tr>
+<tr><td><strong>A unit guard</strong></td><td>Compared a page measurement against a limit in the wrong unit.</td><td>A condition that can never be true. It rewrote all 38 files on every run, so a real regression would have been indistinguishable from the noise.</td></tr>
+<tr><td><strong>The gate itself</strong></td><td>Reset its failure counter after the step that sets it.</td><td>A repair script could crash on every run and the gate still printed ALL CHECKS PASSED.</td></tr></tbody>
+    </table></div>
+
+    <div class="pull">
+      <p>None of those are exotic. Each is an inspection looking slightly to the left of the
+      thing that is wrong — which is how a bad pallet leaves a building with a signature on it.</p>
+    </div>
+
+    <h2>What actually found the defects</h2>
+    <figure class="viz">
+      <div class="viz-scroll" tabindex="0" role="region" aria-label="Chart, scrollable"><svg viewBox="0 0 760 250" role="img" width="100%" aria-labelledby="c1t c1d" style="max-width:760px">
+<title id="c1t">Where defects were found</title>
+<desc id="c1d">Human review found 331 defects, automated checks 78, and planted-defect tests 13. The table below carries the same figures.</desc>
+<text x="236" y="52.0" text-anchor="end" font-size="15" fill="#1f2933">Found by a human reviewer</text>
+<rect x="250" y="24" width="409" height="46" rx="4" fill="#f47230"/>
+<text x="671" y="53.0" font-size="17" font-weight="700" fill="#1f2933">331</text>
+<text x="236" y="122.0" text-anchor="end" font-size="15" fill="#1f2933">Found by an automated check</text>
+<rect x="250" y="94" width="96" height="46" rx="4" fill="#257de0"/>
+<text x="358" y="123.0" font-size="17" font-weight="700" fill="#1f2933">78</text>
+<text x="236" y="192.0" text-anchor="end" font-size="15" fill="#1f2933">Found by a planted defect test</text>
+<rect x="250" y="164" width="16" height="46" rx="4" fill="#00b894"/>
+<text x="278" y="193.0" font-size="17" font-weight="700" fill="#1f2933">13</text>
+<line x1="250" y1="16" x2="250" y2="218" stroke="#d9e0e8" stroke-width="2"/>
+</svg></div>
+      <figcaption>Read the first bar carefully: 301 of those 331 are a single copy-paste
+      cause counted once per paragraph. Net it out and it is 30 human findings against 78
+      automated — the automation found more. What human review found was the <em>kind</em> of
+      defect no check was watching for. The third bar is not a discovery count at all: those 13
+      are test cases I planted, and they are found by definition. They are on the chart because
+      they are the only thing that proves a check still fires.</figcaption>
+    </figure>
+
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable"><table class="sc">
+      <caption class="sr-only">Defects by how they were found</caption>
+      <thead><tr><th scope="col">Found by</th><th scope="col">Count</th><th scope="col">What it is good at</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Human reviewer</strong></td><td>331</td><td>Structure, placement and
+        anything that requires knowing what the document is for.</td></tr>
+        <tr><td><strong>Automated check</strong></td><td>78</td><td>Text, figures and formats,
+        at a scale and repetition nobody sustains by hand.</td></tr>
+        <tr><td><strong>Planted defect test</strong></td><td>13</td><td>Proving the checks
+        themselves still fire. The only defense against a silent instrument.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>AI tools and how they were used</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable"><table class="sc">
+      <caption class="sr-only">AI tools and libraries used, and their role</caption>
+      <thead><tr><th scope="col">Tool</th><th scope="col">Role</th></tr></thead>
+      <tbody>
+      <tr><td><strong>Claude (Anthropic)</strong></td><td>Agentic use with permission to run commands and read and write files, not a chat window. It drafts the documents, writes the checking code, runs the checks and reports what failed.</td></tr><tr><td><strong>Python — python-docx, Pillow, pdftotext/pdfinfo</strong></td><td>Reads the finished .docx and .pdf files, measures rendered pages pixel by pixel, and repairs what it can safely repair.</td></tr><tr><td><strong>Node — docx</strong></td><td>Builds the documents from one source of fact, so a correction made once is a correction made everywhere.</td></tr><tr><td><strong>A separate reviewing agent</strong></td><td>Reads the output without having seen it produced. Four reviewed this project; the work does not grade itself.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Outcome</h2>
+    <p>The rule I took from it, and now apply to every check I write: <strong>state the defect,
+    test for its absence, then plant it and prove the check fires.</strong> A check nobody has
+    ever seen fail is not evidence of quality — it is an untested instrument.</p>
+    <p>Which is the honest footnote to this page. Fourteen planted defects are defined;
+    <strong>thirteen of them fire.</strong> The fourteenth can no longer plant itself, because
+    the wording it targets moved and the control never found it again. It reports a skip rather
+    than a pass, which is the only reason I know. A control that cannot plant its defect is
+    testing nothing — the same failure this project is about, sitting inside the instrument
+    built to catch it.</p>
+    <p>I am not an engineer and I did not write the code here. What I brought is the part that
+    decides whether a quality system is worth anything: knowing what counts as a defect, and
+    refusing a pass that was not earned. The operations record behind that judgment is in
+    <a href="index.html">my portfolio</a>.</p>
+
+    <p style="margin-top:26px"><a class="btn btn-primary" href="index.html">View the full portfolio</a>
+    &nbsp; <a class="btn btn-outline" href="https://www.linkedin.com/in/saundra-pamilton-mba-lssgb-b2347865" target="_blank" rel="noopener">Connect on LinkedIn</a></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Saundra Pamilton. All rights reserved.</span>
+    <span><a href="index.html">Home</a> &middot; <a href="https://www.linkedin.com/in/saundra-pamilton-mba-lssgb-b2347865" target="_blank" rel="noopener">LinkedIn</a></span>
+  </div>
+</footer>
+</body>
+</html>
