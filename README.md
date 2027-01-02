@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/37094850/README.md)
 # Saundra Pamilton – Career Portfolio
 
 This repository hosts my professional career portfolio, showcasing my experience in Supply Chain Management, Logistics, Operations and Project Management.
